@@ -9,7 +9,7 @@ import {
   cleanEnvSecret,
   createTotpAuthRouter,
   initProductionFirebaseAdmin,
-} from './authTotp.ts';
+} from './authTotp.js';
 
 export const apiRouter = express.Router();
 
