@@ -165,11 +165,22 @@ export const WelcomePage: React.FC = () => {
   }, [enrollSecondsLeft, step]);
 
   async function safeParseResponse(res: Response) {
+    const contentType = res.headers.get('content-type') || '';
     const text = await res.text();
     try {
       return text ? JSON.parse(text) : {};
     } catch {
-      return { error: res.status >= 500 ? SERVICE_UNAVAILABLE_TEXT : 'Unexpected response. Please try again.' };
+      if (res.status >= 500) {
+        return { error: SERVICE_UNAVAILABLE_TEXT };
+      }
+      const looksLikeHtml =
+        contentType.toLowerCase().includes('text/html') ||
+        text.trimStart().startsWith('<');
+      return {
+        error: looksLikeHtml
+          ? 'SPASHTA API server is not running. Start the app with "npm run dev" (or start-spashta.bat) and refresh.'
+          : 'Unexpected response. Please try again.',
+      };
     }
   }
 

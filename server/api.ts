@@ -9,7 +9,7 @@ import {
   cleanEnvSecret,
   createTotpAuthRouter,
   initProductionFirebaseAdmin,
-} from './authTotp.js';
+} from './authTotp.ts';
 
 export const apiRouter = express.Router();
 
@@ -594,4 +594,9 @@ apiRouter.post('/mood/analyze', async (req: Request, res: Response) => {
     ],
     strengths: ['Emotional honesty', 'Dedication to peace'],
   });
+});
+
+// Ensure unmatched /api/* routes always return JSON instead of falling through to HTML
+apiRouter.use((_req: Request, res: Response) => {
+  return res.status(404).json({ error: 'API route not found.' });
 });

@@ -17,6 +17,13 @@ app.use(express.json());
 
 // API Routes
 app.use('/api', apiRouter);
+app.use('/api', (err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  const rawStatus = (err as { status?: unknown })?.status;
+  const status = typeof rawStatus === 'number' && rawStatus >= 400 && rawStatus < 600 ? rawStatus : 500;
+  res.status(status).json({
+    error: status === 400 ? 'Invalid request payload.' : 'Server error. Please try again.',
+  });
+});
 
 async function startServer() {
   const isProduction =
