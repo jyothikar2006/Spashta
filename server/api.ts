@@ -409,11 +409,12 @@ apiRouter.get('/chat/health', (_req: Request, res: Response) => {
 apiRouter.post('/chat', async (req: Request, res: Response) => {
   // Validate Firebase session token only when provided, catching expired sessions cleanly
   const authHeader = typeof req.headers.authorization === 'string' ? req.headers.authorization : '';
-  if (authHeader.startsWith('Bearer ') && adminBootstrap.app) {
+  const activeAdmin = adminBootstrap.app ? adminBootstrap : initProductionFirebaseAdmin();
+  if (authHeader.startsWith('Bearer ') && activeAdmin.app) {
     const idToken = authHeader.slice(7).trim();
     if (idToken) {
       try {
-        await getAuth(adminBootstrap.app).verifyIdToken(idToken);
+        await getAuth(activeAdmin.app).verifyIdToken(idToken);
       } catch (err: any) {
         const fbCode = typeof err?.code === 'string' ? err.code : '';
         if (

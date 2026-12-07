@@ -18,8 +18,16 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+function resolveModuleDir(): string {
+  try {
+    if (typeof import.meta !== 'undefined' && import.meta.url) {
+      return path.dirname(fileURLToPath(import.meta.url));
+    }
+  } catch {
+    // ignore when bundled as CommonJS (e.g. Vercel Node.js Functions)
+  }
+  return typeof __dirname === 'string' ? __dirname : process.cwd();
+}
 
 export function cleanEnvSecret(value?: string): string {
   if (!value) return '';
@@ -30,13 +38,20 @@ export function cleanEnvSecret(value?: string): string {
 // Config & Placeholder Detection
 // ---------------------------------------------------------------------------
 function readFirebaseAppletConfig(): { projectId?: string; firestoreDatabaseId?: string } {
-  try {
-    const configPath = path.resolve(__dirname, '../firebase-applet-config.json');
-    if (fs.existsSync(configPath)) {
-      return JSON.parse(fs.readFileSync(configPath, 'utf-8'));
+  const moduleDir = resolveModuleDir();
+  const candidates = [
+    path.resolve(process.cwd(), 'firebase-applet-config.json'),
+    path.resolve(moduleDir, '../firebase-applet-config.json'),
+    path.resolve(moduleDir, 'firebase-applet-config.json'),
+  ];
+  for (const configPath of candidates) {
+    try {
+      if (fs.existsSync(configPath)) {
+        return JSON.parse(fs.readFileSync(configPath, 'utf-8'));
+      }
+    } catch {
+      // ignore
     }
-  } catch {
-    // ignore
   }
   return {};
 }
